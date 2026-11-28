@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"os/signal"
+	"selling-app/internal/handlers"
 	"syscall"
 	"time"
 
@@ -14,8 +15,9 @@ import (
 )
 
 type application struct {
-	addr   string
-	config config
+	addr     string
+	config   config
+	handlers handlers.Handlers
 }
 
 type config struct {
@@ -43,7 +45,7 @@ func (app *application) mount() http.Handler {
 	// processing should be stopped.
 	r.Use(middleware.Timeout(60 * time.Second))
 
-	return initRoutes(r)
+	return app.initRoutes(r)
 }
 
 func (app *application) run(h http.Handler) error {

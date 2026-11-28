@@ -4,6 +4,7 @@ import (
 	"errors"
 	"selling-app/internal/db"
 	"selling-app/internal/env"
+	"selling-app/internal/handlers"
 
 	"charm.land/log/v2"
 	"github.com/joho/godotenv"
@@ -44,9 +45,12 @@ func initApp() error {
 	defer db.Close()
 	log.Info("db connection pool established")
 
+	handlers := handlers.NewHandlers(db)
+
 	app := application{
-		addr:   env.GetString("ADDR", ":8080"),
-		config: cfg,
+		addr:     env.GetString("ADDR", ":8080"),
+		config:   cfg,
+		handlers: handlers,
 	}
 
 	return app.run(app.mount())
