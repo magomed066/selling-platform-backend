@@ -28,3 +28,7 @@ migrate-up:
 
 migrate-down:
 	@$(MIGRATE) down $(steps)
+
+.PHONY: seed
+seed:
+	@go run ./cmd/migrate/seed
