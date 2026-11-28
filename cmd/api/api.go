@@ -37,7 +37,7 @@ func (app *application) run(h http.Handler) error {
 		Addr:         app.addr,
 		Handler:      h,
 		WriteTimeout: time.Second * 30,
-		ReadTimeout:  time.Second * 30,
+		ReadTimeout:  time.Second * 10,
 		IdleTimeout:  time.Minute,
 	}
 
