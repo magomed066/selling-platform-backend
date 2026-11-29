@@ -1,12 +1,12 @@
 package users
 
 type User struct {
-	ID         uint
+	ID         int64
 	FirstName  string `json:"firstName"`
 	LastName   string `json:"lastNameName"`
 	MiddleName string `json:"middleName"`
 
-	Role     string `json:"role"`
+	RoleID   int64  `json:"roleID"`
 	Email    string `json:"email"`
 	Phone    string `json:"phone"`
 	Password string `json:"-"`

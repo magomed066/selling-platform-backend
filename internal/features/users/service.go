@@ -32,6 +32,7 @@ func (s *service) CreateUser(ctx context.Context, payload userDTO.RegisterUserPa
 		MiddleName: payload.MiddleName,
 		Phone:      payload.Phone,
 		Email:      payload.Email,
+		RoleID:     payload.RoleID,
 		Password:   string(hash),
 	}
 

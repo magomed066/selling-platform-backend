@@ -31,6 +31,7 @@ func (r *repository) CreateUser(ctx context.Context, user *User) error {
 		user.Email,
 		user.Phone,
 		user.Password,
+		user.RoleID,
 	).Scan(
 		&user.ID,
 		&user.CreatedAt,
