@@ -15,7 +15,7 @@ type User struct {
 	UpdatedAt string `json:"updatedAt"`
 }
 
-type UserWithToken struct {
-	*User
-	Token string `json:"-"`
+type UserWithAuthToken struct {
+	User        User   `json:"user"`
+	AccessToken string `json:"accessToken"`
 }

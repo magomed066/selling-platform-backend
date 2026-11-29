@@ -2,6 +2,8 @@ package usersErrors
 
 import "errors"
 
+var UserNotFound = errors.New("User not found")
+
 var ErrDuplicateEmail = errors.New("Email already exists")
 var ErrInvalidCredentials = errors.New("Invalid email or password")
 

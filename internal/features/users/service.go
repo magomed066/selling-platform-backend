@@ -43,3 +43,7 @@ func (s *service) CreateUser(ctx context.Context, payload userDTO.RegisterUserPa
 
 	return user, nil
 }
+
+func (s *service) Login(ctx context.Context, payload userDTO.LoginUserPayload) (User, error) {
+	return s.repository.Login(ctx, payload)
+}

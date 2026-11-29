@@ -18,8 +18,8 @@ func (app *application) initRoutes(r *chi.Mux) *chi.Mux {
 		// Auth
 		r.Route("/auth", func(r chi.Router) {
 			r.Post("/register", app.handlers.Users.Register)
+			r.Post("/login", app.handlers.Users.Login)
 		})
-
 	})
 
 	return r

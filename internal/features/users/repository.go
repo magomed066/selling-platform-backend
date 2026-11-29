@@ -3,6 +3,8 @@ package users
 import (
 	"context"
 	"database/sql"
+	"errors"
+	userDTO "selling-app/internal/features/users/dto"
 	usersSql "selling-app/internal/features/users/sql"
 	"selling-app/internal/shared/consts"
 	usersErrors "selling-app/internal/shared/errors/users"
@@ -46,4 +48,35 @@ func (r *repository) CreateUser(ctx context.Context, user *User) error {
 	}
 
 	return nil
+}
+
+func (r *repository) Login(ctx context.Context, payload userDTO.LoginUserPayload) (User, error) {
+	ctx, cancel := context.WithTimeout(ctx, consts.QueryTimeoutDuration)
+	defer cancel()
+
+	var user User
+
+	err := r.db.QueryRowContext(
+		ctx,
+		usersSql.LoginUserSql,
+		payload.Email,
+	).Scan(
+		&user.FirstName,
+		&user.LastName,
+		&user.MiddleName,
+		&user.Email,
+		&user.Password,
+		&user.Phone,
+		&user.CreatedAt,
+		&user.UpdatedAt,
+	)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return User{}, usersErrors.UserNotFound
+		}
+
+		return User{}, err
+	}
+
+	return user, nil
 }
