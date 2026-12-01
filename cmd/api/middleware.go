@@ -1,11 +1,17 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"selling-app/internal/auth"
+	"selling-app/internal/features/users"
+	"selling-app/internal/shared/consts"
 	mainErrors "selling-app/internal/shared/errors/main"
 	"strings"
+
+	"github.com/k0kubun/pp"
 )
 
 func (app *application) RequireAuthMiddleware() func(http.Handler) http.Handler {
@@ -24,7 +30,7 @@ func (app *application) RequireAuthMiddleware() func(http.Handler) http.Handler 
 				tokenString = strings.TrimSpace(tokenString[7:])
 			}
 
-			err := auth.VerifyToken(tokenString)
+			_, err := auth.VerifyToken(tokenString)
 			if err != nil {
 				mainErrors.UnauthorizedErrorResponse(
 					w, r, fmt.Errorf("Invalid or expired token"),
@@ -35,4 +41,45 @@ func (app *application) RequireAuthMiddleware() func(http.Handler) http.Handler 
 			next.ServeHTTP(w, r)
 		})
 	}
+}
+
+func (app *application) requireAdmin(next http.HandlerFunc) http.HandlerFunc {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		user, err := users.GetUserFromContext(r.Context())
+		if err != nil {
+			mainErrors.UnauthorizedErrorResponse(w, r, err)
+		}
+
+		allowed, err := app.checkRole(r.Context(), user, consts.ADMIN_ROLE)
+		if err != nil {
+			if errors.Is(err, mainErrors.ErrNotFound) {
+				mainErrors.NotFoundResponse(w, r, err)
+				return
+			}
+
+			mainErrors.InternalServerError(w, r, err)
+			return
+		}
+
+		if !allowed {
+			mainErrors.ForbiddenResponse(w, r, errors.New("forbiden"))
+			return
+		}
+
+		next.ServeHTTP(w, r)
+	})
+}
+
+func (app *application) checkRole(
+	ctx context.Context,
+	user *users.User,
+	roleName string,
+) (bool, error) {
+	role, err := app.handlers.Roles.FindByName(ctx, roleName)
+	pp.Println(role)
+	if err != nil {
+		return false, err
+	}
+
+	return role.Name == user.Role.Name, nil
 }

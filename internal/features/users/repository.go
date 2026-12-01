@@ -10,17 +10,17 @@ import (
 	usersErrors "selling-app/internal/shared/errors/users"
 )
 
-type repository struct {
+type Repository struct {
 	db *sql.DB
 }
 
-func NewRepository(db *sql.DB) repository {
-	return repository{
+func NewRepository(db *sql.DB) Repository {
+	return Repository{
 		db: db,
 	}
 }
 
-func (r *repository) CreateUser(ctx context.Context, user *User) error {
+func (r *Repository) CreateUser(ctx context.Context, user *User) error {
 	ctx, cancel := context.WithTimeout(ctx, consts.QueryTimeoutDuration)
 	defer cancel()
 
@@ -50,7 +50,7 @@ func (r *repository) CreateUser(ctx context.Context, user *User) error {
 	return nil
 }
 
-func (r *repository) Login(ctx context.Context, payload userDTO.LoginUserPayload) (User, error) {
+func (r *Repository) Login(ctx context.Context, payload userDTO.LoginUserPayload) (User, error) {
 	ctx, cancel := context.WithTimeout(ctx, consts.QueryTimeoutDuration)
 	defer cancel()
 
@@ -61,6 +61,7 @@ func (r *repository) Login(ctx context.Context, payload userDTO.LoginUserPayload
 		usersSql.LoginUserSql,
 		payload.Email,
 	).Scan(
+		&user.ID,
 		&user.FirstName,
 		&user.LastName,
 		&user.MiddleName,
@@ -69,6 +70,41 @@ func (r *repository) Login(ctx context.Context, payload userDTO.LoginUserPayload
 		&user.Phone,
 		&user.CreatedAt,
 		&user.UpdatedAt,
+		&user.Role.ID,
+		&user.Role.Name,
+	)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return User{}, usersErrors.UserNotFound
+		}
+
+		return User{}, err
+	}
+
+	return user, nil
+}
+
+func (r *Repository) GetByID(ctx context.Context, userID int64) (User, error) {
+	ctx, cancel := context.WithTimeout(ctx, consts.QueryTimeoutDuration)
+	defer cancel()
+
+	var user User
+
+	err := r.db.QueryRowContext(
+		ctx,
+		usersSql.GetUserByIDSql,
+		userID,
+	).Scan(
+		&user.ID,
+		&user.FirstName,
+		&user.LastName,
+		&user.MiddleName,
+		&user.Email,
+		&user.Phone,
+		&user.CreatedAt,
+		&user.UpdatedAt,
+		&user.Role.ID,
+		&user.Role.Name,
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {

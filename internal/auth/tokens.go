@@ -27,11 +27,13 @@ func GenerateAuthToken(userID int64) (string, error) {
 	return tokenString, nil
 }
 
-func VerifyToken(tokenString string) error {
+func VerifyToken(tokenString string) (int64, error) {
 	secret := env.GetString("JWT_ACCESS_SECRET", "")
 	if secret == "" {
-		return fmt.Errorf("JWT_ACCESS_SECRET is not configured")
+		return 0, fmt.Errorf("JWT_ACCESS_SECRET is not configured")
 	}
+
+	claims := jwt.MapClaims{}
 
 	token, err := jwt.Parse(
 		tokenString,
@@ -43,12 +45,22 @@ func VerifyToken(tokenString string) error {
 	)
 
 	if err != nil {
-		return fmt.Errorf("verify token: %w", err)
+		return 0, fmt.Errorf("verify token: %w", err)
 	}
 
 	if !token.Valid {
-		return fmt.Errorf("invalid token")
+		return 0, fmt.Errorf("invalid token")
 	}
 
-	return nil
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok {
+		return 0, fmt.Errorf("invalid token claims")
+	}
+
+	userID, ok := claims["userID"].(float64)
+	if !ok {
+		return 0, fmt.Errorf("userID claim is missing or invalid")
+	}
+
+	return int64(userID), nil
 }

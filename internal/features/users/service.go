@@ -8,10 +8,10 @@ import (
 )
 
 type service struct {
-	repository repository
+	repository Repository
 }
 
-func NewService(repo repository) service {
+func NewService(repo Repository) service {
 	return service{
 		repository: repo,
 	}
@@ -46,4 +46,8 @@ func (s *service) CreateUser(ctx context.Context, payload userDTO.RegisterUserPa
 
 func (s *service) Login(ctx context.Context, payload userDTO.LoginUserPayload) (User, error) {
 	return s.repository.Login(ctx, payload)
+}
+
+func (s *service) GetByID(ctx context.Context, userID int64) (User, error) {
+	return s.repository.GetByID(ctx, userID)
 }

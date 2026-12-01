@@ -45,12 +45,12 @@ func initApp() error {
 	defer db.Close()
 	log.Info("db connection pool established")
 
-	handlers := handlers.NewHandlers(db)
+	appHandlers := handlers.NewHandlers(db)
 
 	app := application{
 		addr:     env.GetString("ADDR", ":8080"),
 		config:   cfg,
-		handlers: handlers,
+		handlers: appHandlers,
 	}
 
 	return app.run(app.mount())

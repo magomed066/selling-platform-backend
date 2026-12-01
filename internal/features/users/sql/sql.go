@@ -7,7 +7,15 @@ var CreateUserSql = `
 `
 
 var LoginUserSql = `
-	SELECT first_name, last_name, middle_name, email, password, phone, created_at, created_at
+	SELECT users.id, COALESCE(first_name, ''), COALESCE(last_name, ''), COALESCE(middle_name, ''), email, password, COALESCE(phone, ''), created_at, created_at, roles.*
 	FROM users
+	JOIN roles ON (users.role_id = roles.id)
 	WHERE email = $1
+`
+
+var GetUserByIDSql = `
+	SELECT users.id, COALESCE(first_name, ''), COALESCE(last_name, ''), COALESCE(middle_name, ''), email, COALESCE(phone, ''), created_at, created_at, roles.*
+	FROM users
+	JOIN roles ON (users.role_id = roles.id)
+	WHERE users.id = $1
 `

@@ -17,8 +17,16 @@ func (app *application) initRoutes(r *chi.Mux) *chi.Mux {
 
 		// Auth
 		r.Route("/auth", func(r chi.Router) {
-			r.Post("/register", app.handlers.Users.Register)
 			r.Post("/login", app.handlers.Users.Login)
+		})
+
+		r.Route("/users", func(r chi.Router) {
+			r.Use(app.RequireAuthMiddleware())
+
+			r.Group(func(r chi.Router) {
+				r.Use(app.handlers.Users.UserContextMiddleware)
+				r.Post("/register", app.requireAdmin(app.handlers.Users.Register))
+			})
 		})
 	})
 
