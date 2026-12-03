@@ -107,3 +107,16 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 }
+
+func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
+	user, err := GetUserFromContext(r.Context())
+	if err != nil {
+		mainErrors.InternalServerError(w, r, err)
+		return
+	}
+
+	if err := request.WriteResponse(w, http.StatusOK, user); err != nil {
+		mainErrors.InternalServerError(w, r, err)
+		return
+	}
+}

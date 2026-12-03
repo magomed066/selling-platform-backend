@@ -25,7 +25,9 @@ func (app *application) initRoutes(r *chi.Mux) *chi.Mux {
 
 			r.Group(func(r chi.Router) {
 				r.Use(app.handlers.Users.UserContextMiddleware)
+
 				r.Post("/register", app.requireAdmin(app.handlers.Users.Register))
+				r.Get("/profile", app.handlers.Users.GetProfile)
 			})
 		})
 	})
