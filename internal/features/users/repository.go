@@ -116,3 +116,47 @@ func (r *Repository) GetByID(ctx context.Context, userID int64) (User, error) {
 
 	return user, nil
 }
+
+func (r *Repository) GetAll(ctx context.Context) ([]User, error) {
+	ctx, cancel := context.WithTimeout(ctx, consts.QueryTimeoutDuration)
+	defer cancel()
+
+	var users []User
+
+	rows, err := r.db.QueryContext(
+		ctx,
+		usersSql.GetUsersSQL,
+	)
+	if err != nil {
+		return []User{}, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var user User
+
+		err := rows.Scan(
+			&user.ID,
+			&user.FirstName,
+			&user.LastName,
+			&user.MiddleName,
+			&user.Phone,
+			&user.Email,
+			&user.CreatedAt,
+			&user.UpdatedAt,
+			&user.Role.ID,
+			&user.Role.Name,
+		)
+		if err != nil {
+			return []User{}, err
+		}
+
+		users = append(users, user)
+	}
+
+	if err := rows.Err(); err != nil {
+		return []User{}, err
+	}
+
+	return users, nil
+}

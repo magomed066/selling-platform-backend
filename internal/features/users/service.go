@@ -51,3 +51,7 @@ func (s *service) Login(ctx context.Context, payload userDTO.LoginUserPayload) (
 func (s *service) GetByID(ctx context.Context, userID int64) (User, error) {
 	return s.repository.GetByID(ctx, userID)
 }
+
+func (s *service) GetAll(ctx context.Context) ([]User, error) {
+	return s.repository.GetAll(ctx)
+}

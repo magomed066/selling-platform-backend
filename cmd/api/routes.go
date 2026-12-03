@@ -27,6 +27,7 @@ func (app *application) initRoutes(r *chi.Mux) *chi.Mux {
 				r.Use(app.handlers.Users.UserContextMiddleware)
 
 				r.Post("/register", app.requireAdmin(app.handlers.Users.Register))
+				r.Get("/all", app.requireAdmin(app.handlers.Users.GetAll))
 				r.Get("/profile", app.handlers.Users.GetProfile)
 			})
 		})

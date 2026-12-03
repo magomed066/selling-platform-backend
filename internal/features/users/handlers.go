@@ -120,3 +120,16 @@ func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 }
+
+func (h *Handler) GetAll(w http.ResponseWriter, r *http.Request) {
+	users, err := h.service.GetAll(r.Context())
+	if err != nil {
+		mainErrors.InternalServerError(w, r, err)
+		return
+	}
+
+	if err := request.WriteResponse(w, http.StatusOK, users); err != nil {
+		mainErrors.InternalServerError(w, r, err)
+		return
+	}
+}

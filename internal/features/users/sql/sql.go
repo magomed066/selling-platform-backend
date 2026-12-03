@@ -19,3 +19,20 @@ var GetUserByIDSql = `
 	JOIN roles ON (users.role_id = roles.id)
 	WHERE users.id = $1
 `
+
+var GetUsersSQL = `
+	SELECT
+		users.id,
+		COALESCE(users.first_name, ''),
+		COALESCE(users.last_name, ''),
+		COALESCE(users.middle_name, ''),
+		COALESCE(users.phone, ''),
+		users.email,
+		users.created_at,
+		users.updated_at,
+		roles.id,
+		roles.name
+	FROM users
+	JOIN roles ON users.role_id = roles.id
+	ORDER BY users.created_at DESC
+`
